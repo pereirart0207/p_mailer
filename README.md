@@ -170,7 +170,10 @@ Los correos se imprimen en la consola del servidor. Perfecto para probar la API.
 | `APPS_SCRIPT_SECRET` | — | Secreto compartido con el script |
 | `MAIL_API_KEY` | — | Clave para `/api/send` y `/api/invoice` |
 | `CONTACT_TO` | — | Bandeja que recibe `/api/contact` |
-| `ALLOWED_ORIGINS` | `*` | Orígenes CORS separados por coma. El blueprint ya incluye los dominios de la Librería (`libreriaibrm.web.app`, `library-e411e.web.app`, `library-e411e.firebaseapp.com`). |
+| `ALLOWED_ORIGINS` | — (bloquea todo) | Orígenes CORS permitidos, separados por coma. Sin `*`: si está vacío se rechazan todas las peticiones a la API. El blueprint deja solo `https://libreriaibrm.web.app`. |
+| `FIREBASE_PROJECT_ID` | `library-e411e` | Proyecto de Firestore del que se leen los destinatarios autorizados (`config/notifications.ownerEmails`) |
+| `NOTIFY_FALLBACK` | `glezalej2@gmail.com` | Destinatario(s) permitido(s) si todavía no hay `ownerEmails` en Firestore |
+| `ALLOWED_RECIPIENTS` | — | Destinatarios adicionales permitidos, separados por coma (opcional) |
 | `SEND_RATE_LIMIT` | `60` | Peticiones/minuto a `/api/send` y `/api/invoice` |
 | `CONTACT_RATE_LIMIT` | `10` | Peticiones/10 min a `/api/contact` |
 | `DAILY_SEND_LIMIT` | `0` | Correos/día (0 = sin límite). Útil para no pasarte del plan gratis |
@@ -300,7 +303,8 @@ node --check lib/templates.js
 - La contraseña de aplicación y las API keys viven **solo** en variables de entorno. `.env` está en `.gitignore`.
 - `MAIL_API_KEY` protege `/api/send` y `/api/invoice`. Si se deja vacía, quedan abiertos: úsalo solo en pruebas.
 - `CONTACT_TO` debe estar configurado para habilitar el formulario público; si no, responde `503`.
-- `ALLOWED_ORIGINS` filtra CORS y bloquea peticiones de navegador con `Origin` no permitido. No protege contra `curl`, para eso está la clave.
+- `ALLOWED_ORIGINS` se aplica de forma estricta: la petición debe traer `Origin` permitido, y si trae `Referer` o cabeceras `Sec-Fetch-*` también deben ser de la app. Se rechaza con `403` cualquier petición sin `Origin` (como `curl`), con otro origen o con `Origin` falso no permitido.
+- Además, `/api/send` y `/api/invoice` solo pueden enviar a los destinatarios autorizados: los `ownerEmails` configurados en el panel de la Librería (Firestore `config/notifications`) más `ALLOWED_RECIPIENTS`. Cualquier otro destinatario responde `403`. Así, aunque la API key del frontend quede expuesta, no se puede usar para enviar correos a terceros.
 - `DAILY_SEND_LIMIT` evita pasarte del cupo gratuito del proveedor (por ejemplo 100 o 300).
 - El contador de cuota y los límites de tasa son en memoria: se reinician al reiniciar el servicio.
 - No se guardan correos ni datos personales; solo se registran metadatos mínimos.

@@ -35,6 +35,9 @@ const config = {
   apiKey: (process.env.MAIL_API_KEY || '').trim(),
   contactTo: (process.env.CONTACT_TO || '').trim(),
   origins: splitList(process.env.ALLOWED_ORIGINS),
+  firebaseProjectId: (process.env.FIREBASE_PROJECT_ID || 'library-e411e').trim(),
+  allowedRecipients: splitList(process.env.ALLOWED_RECIPIENTS),
+  notifyFallback: splitList(process.env.NOTIFY_FALLBACK || 'glezalej2@gmail.com'),
   contactLimit: int(process.env.CONTACT_RATE_LIMIT, 10),
   sendLimit: int(process.env.SEND_RATE_LIMIT, 60),
   dailyLimit: int(process.env.DAILY_SEND_LIMIT, 0),
@@ -57,9 +60,11 @@ const config = {
   },
 };
 
-if (!config.origins.length) config.origins.push('*');
-const allowAllOrigins = config.origins.includes('*');
-const allowedOrigins = new Set(config.origins);
+// Fail closed: si no hay orígenes configurados, no se acepta ninguno.
+// El comodín "*" se ignora a propósito para no abrir el servicio a cualquiera.
+const allowedOrigins = new Set(
+  config.origins.filter((origin) => origin && origin !== '*')
+);
 
 /* --------------------------------- Mailer -------------------------------- */
 
@@ -353,6 +358,74 @@ function safeEqual(a, b) {
   return bufferA.length === bufferB.length && crypto.timingSafeEqual(bufferA, bufferB);
 }
 
+/* --------------------------- Allowed recipients -------------------------- */
+
+const recipientCache = {
+  list: null,
+  at: 0,
+  ttlMs: 30_000,
+};
+
+async function readOwnerEmailsFromFirestore() {
+  const projectId = config.firebaseProjectId;
+  if (!projectId) return [];
+
+  const url =
+    `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}` +
+    '/databases/(default)/documents/config/notifications';
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return [];
+
+    const data = await res.json();
+    const values = data?.fields?.ownerEmails?.arrayValue?.values;
+    if (!Array.isArray(values)) return [];
+
+    return values
+      .map((item) => String(item?.stringValue || '').trim())
+      .filter((email) => EMAIL_RE.test(email));
+  } catch (err) {
+    console.warn('[mailer] No se pudo leer config/notifications:', err?.message || err);
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function getAllowedRecipients() {
+  const now = Date.now();
+  if (recipientCache.list && now - recipientCache.at < recipientCache.ttlMs) {
+    return recipientCache.list;
+  }
+
+  const fromFirestore = await readOwnerEmailsFromFirestore();
+  const base = fromFirestore.length ? fromFirestore : config.notifyFallback;
+  const list = Array.from(
+    new Set([...base, ...config.allowedRecipients].map((email) => email.toLowerCase()))
+  );
+
+  recipientCache.list = list;
+  recipientCache.at = now;
+  return list;
+}
+
+async function assertAllowedRecipients(addresses) {
+  if (!addresses.length) return;
+  const allowed = new Set(await getAllowedRecipients());
+  const blocked = addresses.filter(
+    (address) => !allowed.has(String(address).trim().toLowerCase())
+  );
+  if (blocked.length) {
+    throw new HttpError(403, `Destinatario no permitido: ${blocked.join(', ')}`);
+  }
+}
+
 function requireApiKey(req, res, next) {
   if (!config.apiKey) return next();
 
@@ -376,7 +449,7 @@ app.set('trust proxy', 1);
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowAllOrigins || allowedOrigins.has(origin)) return callback(null, true);
+      if (origin && allowedOrigins.has(origin)) return callback(null, true);
       return callback(null, false);
     },
     methods: ['GET', 'POST', 'OPTIONS'],
@@ -388,9 +461,33 @@ app.use(
 app.use(express.json({ limit: '12mb' }));
 
 function enforceOrigin(req, res, next) {
-  const origin = req.get('origin');
-  if (!origin || allowAllOrigins || allowedOrigins.has(origin)) return next();
-  return res.status(403).json({ ok: false, error: 'Origen no permitido.' });
+  const forbidden = () => res.status(403).json({ ok: false, error: 'Origen no permitido.' });
+
+  // Las llamadas legítimas salen del navegador de la app y siempre mandan
+  // Origin. Sin Origin (curl, scripts, servidores) no se acepta nada.
+  const origin = (req.get('origin') || '').trim();
+  if (!origin || !allowedOrigins.has(origin)) return forbidden();
+
+  // Si viene Referer, también tiene que pertenecer a un origen permitido.
+  const referer = (req.get('referer') || '').trim();
+  if (referer) {
+    let refererOrigin = '';
+    try {
+      refererOrigin = new URL(referer).origin;
+    } catch {
+      refererOrigin = '';
+    }
+    if (!allowedOrigins.has(refererOrigin)) return forbidden();
+  }
+
+  // Cabeceras Fetch Metadata que ponen los navegadores: si están presentes,
+  // exigimos que sea un fetch/XHR de la app (no una navegación ni no-cors).
+  const site = (req.get('sec-fetch-site') || '').toLowerCase();
+  if (site === 'none') return forbidden();
+  const mode = (req.get('sec-fetch-mode') || '').toLowerCase();
+  if (mode && mode !== 'cors' && mode !== 'same-origin') return forbidden();
+
+  return next();
 }
 
 const route = (handler) => (req, res, next) =>
@@ -430,6 +527,7 @@ app.post(
   requireApiKey,
   route(async (req, res) => {
     const message = buildMessage(req.body ?? {});
+    await assertAllowedRecipients([...message.to, ...message.cc, ...message.bcc]);
     const result = await sendWithQuota(message);
     res.json({ ok: true, ...result });
   })
@@ -488,6 +586,7 @@ app.post(
   requireApiKey,
   route(async (req, res) => {
     const invoice = normalizeInvoice(req.body ?? {});
+    await assertAllowedRecipients([invoice.client.email]);
     const rendered = renderInvoiceEmail(invoice);
 
     const result = await sendWithQuota({
