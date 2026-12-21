@@ -527,7 +527,10 @@ app.post(
   requireApiKey,
   route(async (req, res) => {
     const message = buildMessage(req.body ?? {});
-    await assertAllowedRecipients([...message.to, ...message.cc, ...message.bcc]);
+    // El destinatario principal debe ser uno de los autorizados (el
+    // propietario configurado en el panel). El CC se permite para enviar la
+    // copia de la reserva al cliente.
+    await assertAllowedRecipients(message.to);
     const result = await sendWithQuota(message);
     res.json({ ok: true, ...result });
   })

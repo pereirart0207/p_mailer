@@ -304,7 +304,7 @@ node --check lib/templates.js
 - `MAIL_API_KEY` protege `/api/send` y `/api/invoice`. Si se deja vacía, quedan abiertos: úsalo solo en pruebas.
 - `CONTACT_TO` debe estar configurado para habilitar el formulario público; si no, responde `503`.
 - `ALLOWED_ORIGINS` se aplica de forma estricta: la petición debe traer `Origin` permitido, y si trae `Referer` o cabeceras `Sec-Fetch-*` también deben ser de la app. Se rechaza con `403` cualquier petición sin `Origin` (como `curl`), con otro origen o con `Origin` falso no permitido.
-- Además, `/api/send` y `/api/invoice` solo pueden enviar a los destinatarios autorizados: los `ownerEmails` configurados en el panel de la Librería (Firestore `config/notifications`) más `ALLOWED_RECIPIENTS`. Cualquier otro destinatario responde `403`. Así, aunque la API key del frontend quede expuesta, no se puede usar para enviar correos a terceros.
+- Además, `/api/send` y `/api/invoice` solo pueden enviar como destinatario principal (`to`) a los autorizados: los `ownerEmails` configurados en el panel de la Librería (Firestore `config/notifications`) más `ALLOWED_RECIPIENTS`. Cualquier otro `to` responde `403`. En `/api/send` el campo `cc` sí se permite para enviar la copia de la reserva al cliente. Si la API key queda expuesta, el uso queda limitado por el filtro de origen, el límite por IP y el cupo diario.
 - `DAILY_SEND_LIMIT` evita pasarte del cupo gratuito del proveedor (por ejemplo 100 o 300).
 - El contador de cuota y los límites de tasa son en memoria: se reinician al reiniciar el servicio.
 - No se guardan correos ni datos personales; solo se registran metadatos mínimos.
