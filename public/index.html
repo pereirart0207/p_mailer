@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mailer · Render</title>
+    <style>
+      :root {
+        --bg: #0a0e14;
+        --card: #111821;
+        --card-2: #0d131b;
+        --line: #1f2a37;
+        --text: #e5e7eb;
+        --muted: #8b98a9;
+        --accent: #22c55e;
+        --danger: #ef4444;
+        --warn: #f59e0b;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(900px 500px at 15% -10%, rgba(34, 197, 94, 0.09), transparent 60%),
+          radial-gradient(700px 400px at 110% 10%, rgba(59, 130, 246, 0.08), transparent 60%),
+          var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        padding: 40px 20px 60px;
+      }
+
+      .wrap { width: 100%; max-width: 640px; }
+
+      header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+
+      .brand { display: flex; align-items: center; gap: 12px; }
+
+      .mark {
+        width: 42px; height: 42px; border-radius: 12px;
+        display: grid; place-items: center;
+        background: linear-gradient(145deg, #16a34a, #065f46);
+        box-shadow: 0 8px 24px rgba(22, 163, 74, 0.25);
+        font-weight: 800; font-size: 18px; color: #ecfdf5;
+      }
+
+      h1 { font-size: 19px; margin: 0; letter-spacing: -0.2px; }
+      .sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+
+      .pill {
+        display: inline-flex; align-items: center; gap: 7px;
+        border: 1px solid var(--line); background: var(--card-2);
+        color: var(--muted); border-radius: 999px;
+        padding: 7px 12px; font-size: 12px; white-space: nowrap;
+      }
+
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+      .dot.ok { background: var(--accent); box-shadow: 0 0 10px rgba(34, 197, 94, 0.7); }
+      .dot.bad { background: var(--danger); }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 26px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      }
+
+      label { display: block; font-size: 12px; color: var(--muted); margin: 0 0 7px; letter-spacing: 0.2px; }
+
+      input, textarea, select {
+        width: 100%;
+        background: var(--card-2);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        color: var(--text);
+        padding: 11px 13px;
+        font-size: 14px;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+
+      input:focus, textarea:focus {
+        border-color: rgba(34, 197, 94, 0.55);
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12);
+      }
+
+      textarea { min-height: 130px; resize: vertical; }
+
+      .field { margin-bottom: 16px; }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+      button {
+        width: 100%;
+        border: 0;
+        border-radius: 10px;
+        padding: 13px 16px;
+        background: linear-gradient(180deg, #22c55e, #16a34a);
+        color: #052e16;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition: transform 0.08s, filter 0.15s;
+      }
+
+      button:hover { filter: brightness(1.06); }
+      button:active { transform: translateY(1px); }
+      button:disabled { opacity: 0.55; cursor: wait; }
+
+      .hint { color: var(--muted); font-size: 12px; line-height: 1.55; margin-top: 12px; }
+
+      .result {
+        margin-top: 18px;
+        border: 1px solid var(--line);
+        background: var(--card-2);
+        border-radius: 10px;
+        padding: 13px 15px;
+        font-size: 12.5px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+        display: none;
+      }
+
+      .result.show { display: block; }
+      .result.ok { border-color: rgba(34, 197, 94, 0.35); color: #bbf7d0; }
+      .result.err { border-color: rgba(239, 68, 68, 0.4); color: #fecaca; }
+
+      footer { margin-top: 18px; color: var(--muted); font-size: 12px; text-align: center; line-height: 1.6; }
+
+      code { color: #a7f3d0; background: rgba(34, 197, 94, 0.08); padding: 1px 5px; border-radius: 5px; }
+
+      @media (max-width: 520px) {
+        body { padding: 24px 14px 40px; }
+        .row { grid-template-columns: 1fr; }
+        .card { padding: 20px; }
+        header { align-items: flex-start; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <div class="mark">M</div>
+          <div>
+            <h1>Mailer Render</h1>
+            <div class="sub">Prueba de envío de correo</div>
+          </div>
+        </div>
+        <div class="pill"><span class="dot" id="dot"></span><span id="status">Comprobando…</span></div>
+      </header>
+
+      <form class="card" id="form">
+        <div class="field">
+          <label for="key">Clave de API (MAIL_API_KEY)</label>
+          <input id="key" type="password" autocomplete="off" placeholder="Se guarda solo en esta pestaña" />
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="to">Destinatario</label>
+            <input id="to" type="email" required placeholder="cliente@correo.com" />
+          </div>
+          <div class="field">
+            <label for="subject">Asunto</label>
+            <input id="subject" required maxlength="200" placeholder="Correo de prueba" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="message">Mensaje</label>
+          <textarea id="message" required placeholder="Escribe el contenido del correo…"></textarea>
+        </div>
+
+        <button type="submit" id="submit">Enviar correo</button>
+
+        <div class="hint">
+          Se envía a <code>/api/send</code> con el proveedor configurado en el servidor.
+          Si el servicio estaba dormido, la primera petición puede tardar 30–60 s.
+        </div>
+
+        <div class="result" id="result"></div>
+      </form>
+
+      <footer>
+        Estado del servicio: <code id="healthLink">/health</code>
+      </footer>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const keyInput = $('key');
+
+      keyInput.value = sessionStorage.getItem('mailerKey') || '';
+      keyInput.addEventListener('input', () => sessionStorage.setItem('mailerKey', keyInput.value));
+
+      async function checkHealth() {
+        const dot = $('dot');
+        const label = $('status');
+        try {
+          const res = await fetch('/health', { cache: 'no-store' });
+          const data = await res.json();
+          if (data.ok) {
+            dot.className = 'dot ok';
+            label.textContent = data.provider + ' · listo';
+          } else {
+            dot.className = 'dot bad';
+            label.textContent = data.provider + ' · sin configurar';
+          }
+        } catch {
+          dot.className = 'dot bad';
+          label.textContent = 'sin conexión';
+        }
+      }
+
+      $('form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const button = $('submit');
+        const box = $('result');
+        button.disabled = true;
+        button.textContent = 'Enviando…';
+        box.className = 'result';
+        box.textContent = '';
+
+        try {
+          const res = await fetch('/api/send', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-API-Key': keyInput.value.trim(),
+            },
+            body: JSON.stringify({
+              to: $('to').value.trim(),
+              subject: $('subject').value.trim(),
+              text: $('message').value,
+            }),
+          });
+
+          const data = await res.json().catch(() => ({ ok: false, error: 'Respuesta no JSON' }));
+          box.classList.add('show', res.ok && data.ok ? 'ok' : 'err');
+          box.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          box.classList.add('show', 'err');
+          box.textContent = 'Error de red: ' + err.message;
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Enviar correo';
+        }
+      });
+
+      checkHealth();
+    </script>
+  </body>
+</html>
