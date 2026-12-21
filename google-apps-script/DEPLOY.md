@@ -46,7 +46,7 @@ Guárdala: la necesitarás en Render como `APPS_SCRIPT_SECRET`. No la compartas.
    - **Ejecutar como:** `Yo (punctoapp@gmail.com)`
    - **Quién tiene acceso:** `Cualquier persona`
 4. **Implementar** → **Autorizar acceso** → elige `punctoapp@gmail.com`.
-5. Google avisará de que la app no está verificada: **Configuración avanzada → Ir a Pilar Mailer Render (no seguro) → Permitir**.
+5. Google avisará de que la app no está verificada: **Configuración avanzada → Ir a p_mailer (no seguro) → Permitir**.
 6. Copia la **URL de la aplicación web**. Termina en `/exec`.
 
 > Si eliges otro acceso que no sea «Cualquier persona», Render recibirá una página de login de Google y el envío fallará.
