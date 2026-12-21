@@ -100,6 +100,15 @@ function headerValue(value, maxLength = 300) {
     .slice(0, maxLength);
 }
 
+function sanitizeFromName(value) {
+  return (
+    headerValue(value, 80)
+      .replace(/[<>"]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim() || undefined
+  );
+}
+
 function bareAddress(value) {
   const match = String(value).match(/<([^>]+)>/);
   return (match ? match[1] : String(value)).trim();
@@ -183,6 +192,7 @@ function buildMessage(body) {
   }
 
   return {
+    fromName: sanitizeFromName(body.fromName ?? body.from_name),
     to,
     cc,
     bcc,
@@ -236,6 +246,7 @@ function normalizeInvoice(input) {
     `${type}${orderId ? ` ${orderId}` : ''} — ${sellerName || 'PUNCTO'}`;
 
   return {
+    fromName: sanitizeFromName(src.fromName ?? src.from_name),
     type,
     orderId,
     date: headerValue(src.invoice_date || src.invoiceDate, 60) || new Date().toLocaleDateString('es-ES'),
@@ -480,6 +491,7 @@ app.post(
     const rendered = renderInvoiceEmail(invoice);
 
     const result = await sendWithQuota({
+      fromName: invoice.fromName,
       to: [invoice.client.email],
       replyTo: invoice.seller.email || config.replyTo || undefined,
       subject: invoice.subject,

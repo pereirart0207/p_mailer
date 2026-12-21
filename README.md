@@ -170,7 +170,7 @@ Los correos se imprimen en la consola del servidor. Perfecto para probar la API.
 | `APPS_SCRIPT_SECRET` | — | Secreto compartido con el script |
 | `MAIL_API_KEY` | — | Clave para `/api/send` y `/api/invoice` |
 | `CONTACT_TO` | — | Bandeja que recibe `/api/contact` |
-| `ALLOWED_ORIGINS` | `*` | Orígenes CORS separados por coma |
+| `ALLOWED_ORIGINS` | `*` | Orígenes CORS separados por coma. El blueprint ya incluye los dominios de la Librería (`libreriaibrm.web.app`, `library-e411e.web.app`, `library-e411e.firebaseapp.com`). |
 | `SEND_RATE_LIMIT` | `60` | Peticiones/minuto a `/api/send` y `/api/invoice` |
 | `CONTACT_RATE_LIMIT` | `10` | Peticiones/10 min a `/api/contact` |
 | `DAILY_SEND_LIMIT` | `0` | Correos/día (0 = sin límite). Útil para no pasarte del plan gratis |
@@ -199,7 +199,9 @@ curl -X POST https://TU-SERVICIO.onrender.com/api/send \
   }'
 ```
 
-Acepta `to`, `cc`, `bcc` (texto separado por comas o arreglo), `subject`, `text`, `html`, `replyTo` y `attachments` (`[{ "filename": "f.pdf", "content": "<base64>" }]`, máx. 5 archivos / 10 MB).
+Acepta `to`, `cc`, `bcc` (texto separado por comas o arreglo), `subject`, `text`, `html`, `replyTo`, `fromName` y `attachments` (`[{ "filename": "f.pdf", "content": "<base64>" }]`, máx. 5 archivos / 10 MB).
+
+`fromName` (opcional, máx. 80 caracteres, sin `<>` ni comillas) cambia solo el **nombre visible** del remitente en ese envío; la dirección sigue siendo la de `MAIL_FROM` (`punctoapp@gmail.com`). Si se omite, se usa el nombre de `MAIL_FROM`. Ejemplo: `"fromName": "Librería I.B.R Miami"`.
 
 PowerShell:
 

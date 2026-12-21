@@ -39,8 +39,10 @@ services:
       - key: MAIL_API_KEY
         generateValue: true
 
+      # Dominios de la Librería I.B.R Miami (Firebase Hosting). Añade aquí
+      # cualquier dominio propio o http://localhost:5173 si pruebas en local.
       - key: ALLOWED_ORIGINS
-        value: "*"
+        value: "https://libreriaibrm.web.app,https://library-e411e.web.app,https://library-e411e.firebaseapp.com"
       - key: CONTACT_RATE_LIMIT
         value: "10"
       - key: SEND_RATE_LIMIT
