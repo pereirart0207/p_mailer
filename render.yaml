@@ -15,26 +15,21 @@ services:
       - key: NODE_VERSION
         value: 22.11.0
 
-      # Gmail SMTP con contraseña de aplicación (punctoapp@gmail.com).
-      # OJO: Render Free bloquea los puertos SMTP 25/465/587. Para que esta
-      # vía funcione, el servicio debe estar en un plan de pago o fuera de Render.
+      # Apps Script desplegado con la cuenta punctoapp@gmail.com (la de Pilar).
+      # Render Free bloquea SMTP (25/465/587), por eso este blueprint usa el
+      # puente HTTPS. Para usar SMTP/Brevo/Resend, cambia MAIL_PROVIDER y añade
+      # sus variables (ver README).
       - key: MAIL_PROVIDER
-        value: smtp
+        value: apps-script
 
       # Remitente visible. La cuenta que envía siempre es punctoapp@gmail.com.
       - key: MAIL_FROM
         value: Pilar - PUNCTO <punctoapp@gmail.com>
 
-      - key: SMTP_HOST
-        value: smtp.gmail.com
-      - key: SMTP_PORT
-        value: "465"
-      - key: SMTP_SECURE
-        value: "true"
-      - key: SMTP_USER
-        value: punctoapp@gmail.com
-      # Contraseña de aplicación de 16 caracteres (se ignoran los espacios).
-      - key: SMTP_PASS
+      # URL /exec de la implementación y secreto de Code.gs.
+      - key: APPS_SCRIPT_URL
+        sync: false
+      - key: APPS_SCRIPT_SECRET
         sync: false
 
       # Bandeja que recibe el formulario público. Admite varias separadas por coma.
@@ -54,8 +49,8 @@ services:
       - key: SEND_RATE_LIMIT
         value: "60"
       # Gmail da las contraseñas de aplicación con espacios ("abcd efgh ...");
-      # se quitan para que valga pegarla tal cual.
-      # Gmail gratis permite ~500 destinatarios/día y Pilar comparte la cuenta:
-      # margen conservador.
+      # el servidor se los quita al usarlas por SMTP.
+      # Apps Script permite ~100 destinatarios/día en Gmail gratis y Pilar usa
+      # la misma cuenta: margen conservador.
       - key: DAILY_SEND_LIMIT
         value: "80"
