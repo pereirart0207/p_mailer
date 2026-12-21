@@ -395,7 +395,7 @@ app.get('/health', (req, res) => {
 
   res.json({
     ok: Boolean(mailer),
-    service: 'mailer-render',
+    service: 'p_mailer',
     provider: config.provider,
     from: config.from || null,
     authRequired: Boolean(config.apiKey),

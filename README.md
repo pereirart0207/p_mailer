@@ -1,9 +1,9 @@
-# Mailer Render
+# p_mailer
 
 Servicio HTTP de envío de correo pensado para desplegarse gratis en Render. Expone una API con autenticación, límites de uso, plantilla de factura y formulario de contacto.
 
 ```
-pilar-mailer/
+p_mailer/
 ├── server.js                  API Express
 ├── lib/providers.js           SMTP, Brevo, Resend, Apps Script, consola
 ├── lib/templates.js           Plantillas de factura y contacto
@@ -37,9 +37,9 @@ El blueprint incluido viene configurado para **Apps Script con la cuenta de Pila
 
 ## 1. Desplegar en Render (Blueprint)
 
-1. El código ya está en el repositorio `pereirart0207/pilar-mailer` (rama `main`), con `render.yaml` en la raíz. Si haces cambios: `git add . && git commit -m "..." && git push`.
+1. El código ya está en el repositorio `pereirart0207/p_mailer` (rama `main`), con `render.yaml` en la raíz. Si haces cambios: `git add . && git commit -m "..." && git push`.
 2. En [dashboard.render.com](https://dashboard.render.com) pulsa **New + → Blueprint**.
-3. Conecta el repositorio `pereirart0207/pilar-mailer` y selecciona la rama `main`. Deja **Blueprint Path** vacío (`render.yaml` está en la raíz).
+3. Conecta el repositorio `pereirart0207/p_mailer` y selecciona la rama `main`. Deja **Blueprint Path** vacío (`render.yaml` está en la raíz).
 4. Render detecta `render.yaml` (ya apunta a `MAIL_PROVIDER=apps-script` y remitente `Pilar - PUNCTO <punctoapp@gmail.com>`). Pulsa **Deploy Blueprint**.
 5. Rellena las variables marcadas con `sync: false`:
    - `APPS_SCRIPT_URL` y `APPS_SCRIPT_SECRET` (ver [google-apps-script/DEPLOY.md](google-apps-script/DEPLOY.md))
@@ -275,7 +275,7 @@ La función mantiene la misma firma, así que el resto del código no cambia.
 ## 6. Probar en local
 
 ```powershell
-cd C:\Users\TONY\source\pilar-mailer
+cd C:\Users\TONY\source\p_mailer
 Copy-Item .env.example .env
 npm install
 npm run dev

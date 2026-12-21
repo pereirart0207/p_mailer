@@ -68,7 +68,7 @@ function doGet(e) {
   const secret = (e && e.parameter && e.parameter.secret) || '';
   return json({
     ok: true,
-    service: 'pilar-mailer-apps-script',
+    service: 'p_mailer-apps-script',
     authorized: Boolean(secret) && secret === SECRET,
     remainingQuota: remainingQuota(),
   });

@@ -1,6 +1,8 @@
 services:
   - type: web
-    name: pilar-mailer
+    # Repo: p_mailer. En Render el servicio usa guion porque el subdominio
+    # onrender.com no admite guion bajo.
+    name: p-mailer
     runtime: node
     plan: free
     region: frankfurt

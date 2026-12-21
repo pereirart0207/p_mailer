@@ -19,7 +19,7 @@ El mailer enviará desde la misma cuenta que Pilar. Ten en cuenta:
 
 1. Inicia sesión en Google con **`punctoapp@gmail.com`** (si tienes varias cuentas abiertas, usa una ventana privada).
 2. Abre <https://script.new>.
-3. Ponle nombre al proyecto: `Pilar Mailer Render`.
+3. Ponle nombre al proyecto: `p_mailer`.
 4. Borra el contenido de `Código.gs` y pega el archivo [`Code.gs`](./Code.gs) de esta carpeta.
 
 ## 2. Poner un secreto
@@ -62,7 +62,7 @@ https://script.google.com/macros/s/TU_ID/exec?secret=TU_SECRETO
 Debe devolver algo como:
 
 ```json
-{"ok":true,"service":"pilar-mailer-apps-script","authorized":true,"remainingQuota":99}
+{"ok":true,"service":"p_mailer-apps-script","authorized":true,"remainingQuota":99}
 ```
 
 - `authorized: true` → el secreto coincide.
@@ -93,7 +93,7 @@ Desde la consola web del servicio (`https://TU-SERVICIO.onrender.com/`), con la 
 curl -X POST https://TU-SERVICIO.onrender.com/api/send \
   -H "Content-Type: application/json" \
   -H "X-API-Key: TU_MAIL_API_KEY" \
-  -d '{"to":"tu-correo@gmail.com","subject":"Prueba Pilar Mailer","text":"Hola desde Render + Apps Script."}'
+  -d '{"to":"tu-correo@gmail.com","subject":"Prueba p_mailer","text":"Hola desde Render + Apps Script."}'
 ```
 
 La respuesta debe incluir `"ok": true`, `"provider": "apps-script"` y `remainingQuota`.
