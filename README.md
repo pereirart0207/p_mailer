@@ -31,7 +31,7 @@ Fuente: [Render Changelog](https://render.com/changelog/free-web-services-will-n
 | **Gmail SMTP** | Render pago (~7 $/mes) | ✅ Sí | ❌ No | ~500/día |
 | **Resend (HTTPS)** | Gratis | No, usa una API key | ✅ Sí | 100/día (requiere dominio verificado) |
 
-El blueprint incluido viene configurado para **Apps Script con la cuenta de Pilar (`punctoapp@gmail.com`)**, que es la vía gratis con Gmail. Si prefieres Brevo, Resend o SMTP, cambia `MAIL_PROVIDER` y añade sus variables (secciones siguientes).
+El blueprint incluido viene configurado para **Gmail SMTP con `punctoapp@gmail.com` y contraseña de aplicación**, así que **solo funciona si el servicio está en un plan de pago de Render** (o fuera de Render). En Render Free usa Brevo, Apps Script o Resend cambiando `MAIL_PROVIDER` y añadiendo sus variables (secciones siguientes).
 
 ---
 
@@ -40,12 +40,13 @@ El blueprint incluido viene configurado para **Apps Script con la cuenta de Pila
 1. El código ya está en el repositorio `pereirart0207/p_mailer` (rama `main`), con `render.yaml` en la raíz. Si haces cambios: `git add . && git commit -m "..." && git push`.
 2. En [dashboard.render.com](https://dashboard.render.com) pulsa **New + → Blueprint**.
 3. Conecta el repositorio `pereirart0207/p_mailer` y selecciona la rama `main`. Deja **Blueprint Path** vacío (`render.yaml` está en la raíz).
-4. Render detecta `render.yaml` (ya apunta a `MAIL_PROVIDER=apps-script` y remitente `Pilar - PUNCTO <punctoapp@gmail.com>`). Pulsa **Deploy Blueprint**.
+4. Render detecta `render.yaml` (ya apunta a `MAIL_PROVIDER=smtp`, `SMTP_HOST=smtp.gmail.com`, `SMTP_USER=punctoapp@gmail.com` y remitente `Pilar - PUNCTO <punctoapp@gmail.com>`). Pulsa **Deploy Blueprint**.
 5. Rellena las variables marcadas con `sync: false`:
-   - `APPS_SCRIPT_URL` y `APPS_SCRIPT_SECRET` (ver [google-apps-script/DEPLOY.md](google-apps-script/DEPLOY.md))
+   - `SMTP_PASS` (contraseña de aplicación de 16 caracteres; los espacios se ignoran)
    - `CONTACT_TO` (bandeja del formulario web, admite varias separadas por coma)
-6. Espera el deploy y abre `https://TU-SERVICIO.onrender.com/health`.
-7. Entra a `https://TU-SERVICIO.onrender.com/` para probar un envío desde el navegador. La clave `MAIL_API_KEY` la genera Render: cópiala desde **Environment**.
+6. **Sube el servicio a un plan de pago** (**Settings → Instance Type → Starter** o superior): en Free los envíos darán `ETIMEDOUT` por el bloqueo de puertos SMTP.
+7. Espera el deploy y abre `https://TU-SERVICIO.onrender.com/health`.
+8. Entra a `https://TU-SERVICIO.onrender.com/` para probar un envío desde el navegador. La clave `MAIL_API_KEY` la genera Render: cópiala desde **Environment**.
 
 ### Alternativa manual
 

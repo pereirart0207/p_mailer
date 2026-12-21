@@ -43,7 +43,7 @@ const config = {
     port: int(process.env.SMTP_PORT, 465),
     secure: flag(process.env.SMTP_SECURE, int(process.env.SMTP_PORT, 465) === 465),
     user: (process.env.SMTP_USER || '').trim(),
-    pass: process.env.SMTP_PASS || '',
+    pass: String(process.env.SMTP_PASS || '').replace(/\s+/g, ''),
   },
   brevo: {
     apiKey: (process.env.BREVO_API_KEY || '').trim(),
